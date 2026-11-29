@@ -472,14 +472,16 @@ RUN \
   make -j$(nproc) install; \
   fi
 
-# bump: libgme /LIBGME_COMMIT=([[:xdigit:]]+)/ gitrefs:https://github.com/libgme/game-music-emu.git|re:#^refs/heads/master$#|@commit
+# bump: libgme /LIBGME_VERSION=([\d.]+)/ https://github.com/libgme/game-music-emu.git|*
 # bump: libgme after ./hashupdate Dockerfile LIBGME $LATEST
-# bump: libgme link "Source diff $CURRENT..$LATEST" https://github.com/libgme/game-music-emu/compare/$CURRENT..v$LATEST
-ARG LIBGME_URL="https://github.com/libgme/game-music-emu.git"
-ARG LIBGME_COMMIT=f68963b1de0633149b05732113d3c3113c6f63a1
+# bump: libgme link "Source diff $CURRENT..$LATEST" https://github.com/libgme/game-music-emu/compare/$CURRENT..$LATEST
+ARG LIBGME_VERSION=0.6.6
+ARG LIBGME_URL="https://github.com/libgme/game-music-emu/archive/refs/tags/$LIBGME_VERSION.tar.gz"
+ARG LIBGME_SHA256=26cc300d0259b694fa228502a51e5cda9c9897d6a82389fb93ce7a261511708d
 RUN \
-  git clone "$LIBGME_URL" && \
-  cd game-music-emu && git checkout --recurse-submodules $LIBGME_COMMIT && \
+  curl $CURL_OPTS -o libgme.tar.gz "$LIBGME_URL" && \
+  echo "$LIBGME_SHA256  libgme.tar.gz" | sha256sum -c - && \
+  tar $TAR_OPTS libgme.tar.gz && cd game-music-emu-* && \
   mkdir build && cd build && \
   cmake \
     $CMAKE_COMMON_FLAGS \
@@ -1434,7 +1436,7 @@ RUN \
   libffi: env.LIBFFI_VERSION, \
   libfreetype: env.FREETYPE_VERSION, \
   libfribidi: env.FRIBIDI_VERSION, \
-  libgme: env.LIBGME_COMMIT, \
+  libgme: env.LIBGME_VERSION, \
   libgsm: env.LIBGSM_VERSION, \
   libharfbuzz: env.LIBHARFBUZZ_VERSION, \
   libjxl: env.LIBJXL_VERSION, \
