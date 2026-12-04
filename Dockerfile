@@ -1,6 +1,6 @@
 # bump: alpine /ALPINE_VERSION=alpine:([\d.]+)/ docker:alpine|^3
 # bump: alpine link "Release notes" https://alpinelinux.org/posts/Alpine-$LATEST-released.html
-ARG ALPINE_VERSION=alpine:3.24.4
+ARG ALPINE_VERSION=alpine:3.25.0
 
 # Alpine Package Keeper options
 ARG APK_OPTS=""
