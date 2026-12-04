@@ -738,11 +738,8 @@ ARG LIBSHINE_URL="https://github.com/toots/shine/releases/download/$LIBSHINE_VER
 ARG LIBSHINE_SHA256=e6551d582b655dd44cf4f70f0a6166851bc405b8db213d90353d04e7a798ab75
 RUN \
   curl $CURL_OPTS -o libshine.tar.gz "$LIBSHINE_URL" && \
-  # https://github.com/toots/shine/commit/098b9aaa6770a41bdf3f9c049307c1398f04d2d3
   echo "$LIBSHINE_SHA256  libshine.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS libshine.tar.gz && cd shine-* && \
-  sed -i 's/shine_mdct_initialise()/shine_mdct_initialise(shine_global_config *config)/' src/lib/l3mdct.h && \
-  sed -i '/^CFLAGS = /s/ -O2//' Makefile.in && \
   ./configure \
     --with-pic \
     --enable-static \
@@ -798,13 +795,13 @@ RUN \
 ARG LIBSSH_VERSION=0.12.2
 ARG LIBSSH_URL="https://gitlab.com/libssh/libssh-mirror/-/archive/libssh-$LIBSSH_VERSION/libssh-mirror-libssh-$LIBSSH_VERSION.tar.gz"
 ARG LIBSSH_SHA256=92fef8a348070a6786667ed724d5e808d2530464bac37559a8d59c70ab1f1a83
-# LIBSSH_STATIC=1 is REQUIRED to link statically against libssh.a so add to pkg-config file
+# libssh.pc lists its openssl and zlib dependencies only with gssapi
 RUN \
   curl $CURL_OPTS -o libssh.tar.gz "$LIBSSH_URL" && \
   echo "$LIBSSH_SHA256  libssh.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS libssh.tar.gz && cd libssh-* && \
   mkdir build && cd build && \
-  echo -e 'Requires.private: libssl libcrypto zlib \nLibs.private: -DLIBSSH_STATIC=1 -lssh\nCflags.private: -DLIBSSH_STATIC=1 -I${CMAKE_INSTALL_FULL_INCLUDEDIR}' >> ../libssh.pc.cmake && \
+  echo 'Requires.private: libssl libcrypto zlib' >> ../libssh.pc.cmake && \
   cmake \
     $CMAKE_COMMON_FLAGS \
     -DWITH_GSSAPI=OFF \
@@ -985,16 +982,11 @@ RUN \
   echo "$VIDSTAB_SHA256  vid.stab.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS vid.stab.tar.gz && cd vid.stab-* && \
   mkdir build && cd build && \
-  # This line workarounds the issue that happens when the image builds in emulated (buildx) arm64 environment.
-  # Since in emulated container the /proc is mounted from the host, the cmake not able to detect CPU features correctly.
-  sed -i 's/include (FindSSE)/if(CMAKE_SYSTEM_ARCH MATCHES "amd64")\ninclude (FindSSE)\nendif()/' ../CMakeLists.txt && \
   cmake \
-    -DCMAKE_SYSTEM_ARCH=$(arch) \
     $CMAKE_COMMON_FLAGS \
     -DUSE_OMP=ON \
     .. && \
   make -j$(nproc) install
-RUN echo "Libs.private: -ldl" >> /usr/local/lib/pkgconfig/vidstab.pc
 
 # bump: vorbis /VORBIS_VERSION=([\d.]+)/ https://github.com/xiph/vorbis.git|*
 # bump: vorbis after ./hashupdate Dockerfile VORBIS $LATEST
@@ -1088,7 +1080,6 @@ RUN \
   echo "$X265_SHA256  x265.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS x265.tar.gz && cd x265_*/build/linux && \
   sed -i '/^cmake / s/$/ ${CMAKEFLAGS}/' ./multilib.sh && \
-  sed -i 's/ -DENABLE_SHARED=OFF//g' ./multilib.sh && \
   # hdr10+ for the 10 and 12 bit builds only, 8 bit has no use for it
   sed -i 's/-DHIGH_BIT_DEPTH=ON/& -DENABLE_HDR10_PLUS=ON/' ./multilib.sh && \
   sed -i '1i #include <cstdint>' ../../source/dynamicHDR10/json11/json11.cpp && \
@@ -1145,7 +1136,6 @@ RUN \
   tar $TAR_OPTS xeve.tar.gz && \
   cd xeve-* && \
   echo v$XEVE_VERSION > version.txt && \
-  sed -i 's/mc_filter_bilin/xevem_mc_filter_bilin/' src_main/sse/xevem_mc_sse.c && \
   mkdir build && cd build && \
   cmake \
     -DARM="$(if [ $(uname -m) == aarch64 ]; then echo TRUE; else echo FALSE; fi)" \
@@ -1235,11 +1225,8 @@ RUN \
     -DJPEGXL_FORCE_SYSTEM_HWY=ON && \
   cmake --build build -j$(nproc) && \
   cmake --install build
-# workaround for ffmpeg configure script
-RUN \
-  sed -i 's/-ljxl/-ljxl -lstdc++ /' /usr/local/lib/pkgconfig/libjxl.pc && \
-  sed -i 's/-ljxl_cms/-ljxl_cms -lstdc++ /' /usr/local/lib/pkgconfig/libjxl_cms.pc && \
-  sed -i 's/-ljxl_threads/-ljxl_threads -lstdc++ /' /usr/local/lib/pkgconfig/libjxl_threads.pc
+# libjxl.pc and libjxl_cms.pc carry -lstdc++ already, libjxl_threads.pc does not
+RUN sed -i 's/-ljxl_threads/-ljxl_threads -lstdc++ /' /usr/local/lib/pkgconfig/libjxl_threads.pc
 
 # bump: libzmq /LIBZMQ_VERSION=([\d.]+)/ https://github.com/zeromq/libzmq.git|*
 # bump: libzmq after ./hashupdate Dockerfile LIBZMQ $LATEST
@@ -1288,7 +1275,6 @@ RUN \
   curl $CURL_OPTS -o vvenc.tar.gz "$VVENC_URL" && \
   echo "$VVENC_SHA256  vvenc.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS vvenc.tar.gz && cd vvenc-* && \
-  sed -i 's/-Werror;//' source/Lib/vvenc/CMakeLists.txt && \
   cmake \
     -S . \
     -B build/release-static \
