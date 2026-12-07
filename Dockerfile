@@ -1286,6 +1286,26 @@ RUN \
   cmake --build build/release-static -j$(nproc) && \
   cmake --build build/release-static --target install
 
+# bump: whispercpp /WHISPERCPP_VERSION=([\d.]+)/ https://github.com/ggml-org/whisper.cpp.git|^1
+# bump: whispercpp after ./hashupdate Dockerfile WHISPERCPP $LATEST
+# bump: whispercpp link "Release notes" https://github.com/ggml-org/whisper.cpp/releases/tag/v$LATEST
+ARG WHISPERCPP_VERSION=1.9.6
+ARG WHISPERCPP_URL="https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v$WHISPERCPP_VERSION.tar.gz"
+ARG WHISPERCPP_SHA256=7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445
+RUN \
+  curl $CURL_OPTS -o whispercpp.tar.gz "$WHISPERCPP_URL" && \
+  echo "$WHISPERCPP_SHA256  whispercpp.tar.gz" | sha256sum -c - && \
+  tar $TAR_OPTS whispercpp.tar.gz && cd whisper.cpp-* && \
+  cmake -B build -G Ninja \
+    $CMAKE_COMMON_FLAGS \
+    -DGGML_NATIVE=OFF \
+    -DWHISPER_BUILD_TESTS=OFF \
+    -DWHISPER_BUILD_EXAMPLES=OFF && \
+  cmake --build build -j$(nproc) && \
+  cmake --build build --target install && \
+  # whisper.pc has the static libraries in the wrong order, misses ggml-cpu and the C++/OpenMP runtimes
+  sed -i 's/^Libs:.*/Libs: -L${libdir} -lwhisper -lggml -lggml-cpu -lggml-base -lstdc++ -lm -fopenmp/' /usr/local/lib/pkgconfig/whisper.pc
+
 # bump: ffmpeg /FFMPEG_VERSION=([\d.]+)/ https://github.com/FFmpeg/FFmpeg.git|*
 # bump: ffmpeg after ./hashupdate Dockerfile FFMPEG $LATEST
 # bump: ffmpeg link "Changelog" https://github.com/FFmpeg/FFmpeg/blob/n$LATEST/Changelog
@@ -1379,6 +1399,7 @@ RUN \
   --enable-libzmq \
   --enable-libzvbi \
   --enable-openssl \
+  --enable-whisper \
   || (cat ffbuild/config.log ; false) \
   && make -j$(nproc) install
 
@@ -1475,6 +1496,7 @@ RUN \
   openssl: env.OPENSSL_VERSION, \
   pcre2: env.PCRE2_VERSION, \
   pixman: env.PIXMAN_VERSION, \
+  whispercpp: env.WHISPERCPP_VERSION, \
   } \
   | if env.ENABLE_FDKAAC == "" then del(."libfdk-aac") end \
   | if env.ENABLE_LIBDVDCSS == "" then del(.libdvdcss) end' > /versions.json
@@ -1518,6 +1540,7 @@ COPY --from=builder /var/cache/fontconfig/ /var/cache/fontconfig/
 RUN ["/ffmpeg", "-version"]
 RUN ["/ffprobe", "-version"]
 RUN ["/ffmpeg", "-hide_banner", "-buildconf"]
+RUN ["/ffmpeg", "-hide_banner", "-h", "filter=whisper"]
 # stack size
 RUN ["/ffmpeg", "-f", "lavfi", "-i", "testsrc", "-c:v", "libsvtav1", "-t", "100ms", "-f", "null", "-"]
 # dns
