@@ -68,7 +68,6 @@ alias ffprobe='docker run -i --rm -u $UID:$GROUPS -v "$PWD:$PWD" -w "$PWD" --ent
 - [librabbitmq](https://github.com/alanxz/rabbitmq-c)
 - [librav1e](https://github.com/xiph/rav1e)
 - [librsvg](https://gitlab.gnome.org/GNOME/librsvg)
-- [librtmp](https://rtmpdump.mplayerhq.hu/)
 - [librubberband](https://breakfastquay.com/rubberband/)
 - [libshine](https://github.com/toots/shine)
 - [libsnappy](https://google.github.io/snappy/)
