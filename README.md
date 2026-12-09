@@ -97,7 +97,7 @@ alias ffprobe='docker run -i --rm -u $UID:$GROUPS -v "$PWD:$PWD" -w "$PWD" --ent
 - [libzmq](https://github.com/zeromq/libzmq)
 - [libzvbi](https://github.com/zapping-vbi/zvbi)
 - [openssl](https://openssl.org)
-- [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (CPU only, no GPU support)
 - and all native ffmpeg codecs, formats, filters etc.
 
 ### Files in the image
