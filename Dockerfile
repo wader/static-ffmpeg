@@ -832,9 +832,9 @@ RUN \
 # bump: libcurl /LIBCURL_VERSION=([\d.]+)/ gitrefs:https://github.com/curl/curl.git|re:#^refs/tags/curl-(\d+)_(\d+)_(\d+)$#${1}.${2}.${3}#|*
 # bump: libcurl after ./hashupdate Dockerfile LIBCURL $LATEST
 # bump: libcurl link "Changelog" https://curl.se/ch/$LATEST.html
-ARG LIBCURL_VERSION=8.23.0
+ARG LIBCURL_VERSION=8.24.0
 ARG LIBCURL_URL="https://curl.se/download/curl-$LIBCURL_VERSION.tar.xz"
-ARG LIBCURL_SHA256=8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
+ARG LIBCURL_SHA256=fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174
 # ffmpeg's libcurl protocol only speaks http and https
 RUN \
   curl $CURL_OPTS -o libcurl.tar.xz "$LIBCURL_URL" && \
