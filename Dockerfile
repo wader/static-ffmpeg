@@ -442,6 +442,8 @@ RUN \
   curl $CURL_OPTS -o davs2.tar.gz "$DAVS2_URL" && \
   echo "$DAVS2_SHA256  davs2.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS davs2.tar.gz && cd davs2-*/build/linux && \
+  # callers only guarantee a 16 byte aligned stack, 32 makes the AVX2 code crash
+  sed -i 's/preferred-stack-boundary=5/preferred-stack-boundary=4/; s/stack_alignment=32/stack_alignment=16/' configure && \
   # the source has assembler for x86 only
   ./configure \
     $([ "$(arch)" = x86_64 ] || echo --disable-asm) \
@@ -1087,6 +1089,8 @@ RUN \
   curl $CURL_OPTS -o xavs2.tar.gz "$XAVS2_URL" && \
   echo "$XAVS2_SHA256  xavs2.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS xavs2.tar.gz && cd xavs2-*/build/linux && \
+  # callers only guarantee a 16 byte aligned stack, 32 makes the AVX2 code crash
+  sed -i 's/preferred-stack-boundary=5/preferred-stack-boundary=4/; s/stack_alignment=32/stack_alignment=16/' configure && \
   # new gcc not happy with some of the code
   CFLAGS="$CFLAGS -Wno-incompatible-pointer-types -Wno-unused-function" \
   # the source has assembler for x86 only
