@@ -1063,20 +1063,18 @@ RUN \
 ARG X265_VERSION=4.4
 ARG X265_SHA256=b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee
 ARG X265_URL="https://github.com/Multicorewareinc/x265/releases/download/$X265_VERSION/x265_$X265_VERSION.tar.gz"
-# CMAKEFLAGS issue
-# https://bitbucket.org/multicoreware/x265_git/issues/620/support-passing-cmake-flags-to-multilibsh
 RUN \
   curl $CURL_OPTS -o x265.tar.gz "$X265_URL" && \
   echo "$X265_SHA256  x265.tar.gz" | sha256sum -c - && \
   tar $TAR_OPTS x265.tar.gz && cd x265_*/build/linux && \
-  sed -i '/^cmake / s/$/ ${CMAKEFLAGS}/' ./multilib.sh && \
-  # hdr10+ for the 10 and 12 bit builds only, 8 bit has no use for it
-  sed -i 's/-DHIGH_BIT_DEPTH=ON/& -DENABLE_HDR10_PLUS=ON/' ./multilib.sh && \
-  sed -i '1i #include <cstdint>' ../../source/dynamicHDR10/json11/json11.cpp && \
-  MAKEFLAGS="-j$(nproc)" \
-  CMAKEFLAGS="-DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DENABLE_ALPHA=ON $CMAKE_COMMON_FLAGS" \
-  ./multilib.sh && \
-  make -C 8bit -j$(nproc) install
+  cmake -S ../../source -B . \
+    -DENABLE_MULTILIB=ON \
+    -DMULTILIB_CMAKE_ARGS="-DENABLE_HDR10_PLUS=ON" \
+    -DENABLE_SHARED=OFF \
+    -DENABLE_CLI=OFF \
+    -DENABLE_ALPHA=ON \
+    $CMAKE_COMMON_FLAGS && \
+  make -j$(nproc) install
 
 # bump: xavs2 /XAVS2_VERSION=([\d.]+)/ https://github.com/pkuvcl/xavs2.git|^1
 # bump: xavs2 after ./hashupdate Dockerfile XAVS2 $LATEST
