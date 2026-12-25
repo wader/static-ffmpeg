@@ -594,9 +594,9 @@ RUN \
 # bump: openapv /OPENAPV_VERSION=([\d.]+)/ https://github.com/AcademySoftwareFoundation/openapv.git|re:/^(\d+\.\d+\.\d+)\.(\d+)$/${1}-${2}/|>=0.0.0-0|re:/-/./
 # bump: openapv after ./hashupdate Dockerfile OPENAPV $LATEST
 # bump: openapv link "Release notes" https://github.com/AcademySoftwareFoundation/openapv/releases/tag/v$LATEST
-ARG OPENAPV_VERSION=1.1.3.0
+ARG OPENAPV_VERSION=1.1.4.0
 ARG OPENAPV_URL="https://github.com/AcademySoftwareFoundation/openapv/archive/refs/tags/v$OPENAPV_VERSION.tar.gz"
-ARG OPENAPV_SHA256=38f841ce44e80c40b682a5323b4f3ebc6e339b6071965bc1c705a17d46ab2fc8
+ARG OPENAPV_SHA256=77ce3bf07f067926ca039596cd3d08b84cd3e114f05bde31a1c6e4e7fd729453
 RUN \
   curl $CURL_OPTS -o openapv.tar.gz "$OPENAPV_URL" && \
   echo "$OPENAPV_SHA256  openapv.tar.gz" | sha256sum -c - && \
