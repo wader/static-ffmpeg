@@ -20,9 +20,9 @@ RUN apk add --no-cache $APK_OPTS curl autoconf automake libtool gettext-dev
 # bump: zvbi /ZVBI_VERSION=([\d.]+)/ https://github.com/zapping-vbi/zvbi.git|*
 # bump: zvbi after ./hashupdate Dockerfile ZVBI $LATEST
 # bump: zvbi link "NEWS" https://github.com/zapping-vbi/zvbi/blob/main/NEWS
-ARG ZVBI_VERSION=0.2.46
+ARG ZVBI_VERSION=0.2.47
 ARG ZVBI_URL="https://github.com/zapping-vbi/zvbi/archive/refs/tags/v$ZVBI_VERSION.tar.gz"
-ARG ZVBI_SHA256=817a26118e2654155ee761cd39414885986a4315fdb6617af5314090ddfffd10
+ARG ZVBI_SHA256=e993da38cd10519e0f04b9b2d7ea39893078cc17459684b4fa01d8d19fff883a
 RUN \
   curl $CURL_OPTS -o zvbi.tar.gz "$ZVBI_URL" && \
   echo "$ZVBI_SHA256  zvbi.tar.gz" | sha256sum -c - && \
