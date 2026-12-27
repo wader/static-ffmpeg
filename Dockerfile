@@ -815,9 +815,9 @@ RUN \
 # bump: ngtcp2 /NGTCP2_VERSION=([\d.]+)/ https://github.com/ngtcp2/ngtcp2.git|*
 # bump: ngtcp2 after ./hashupdate Dockerfile NGTCP2 $LATEST
 # bump: ngtcp2 link "Release notes" https://github.com/ngtcp2/ngtcp2/releases/tag/v$LATEST
-ARG NGTCP2_VERSION=1.26.0
+ARG NGTCP2_VERSION=1.27.1
 ARG NGTCP2_URL="https://github.com/ngtcp2/ngtcp2/releases/download/v$NGTCP2_VERSION/ngtcp2-$NGTCP2_VERSION.tar.xz"
-ARG NGTCP2_SHA256=7804aa0fa1c39942ba322a90805824c37231f7675b08d0c3cc4332858a7b085e
+ARG NGTCP2_SHA256=efca0b48921a3228f09d902680779654e3b0f96d8bd171f3d38107936d6067b4
 RUN \
   curl $CURL_OPTS -o ngtcp2.tar.xz "$NGTCP2_URL" && \
   echo "$NGTCP2_SHA256  ngtcp2.tar.xz" | sha256sum -c - && \
